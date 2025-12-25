@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta http-equiv="content-type" content="text/html; charset=UTF-8"> 
+		<meta http-equiv="refresh" content="900">
+		<meta charset="UTF-8">
+		<title>Poster Case</title>
+		<script src="jquery.min.js"></script>
+		<!-- bxSlider Javascript file -->
+		<script src="jquery.bxslider.js"></script>
+		<!-- bxSlider CSS file -->
+		<link href="jquery.bxslider.css" rel="stylesheet" />
+		<link href="css/estilos.css" rel="stylesheet" />
+
+		<script>
+			function cleanArray(actual) {
+				var newArray = new Array();
+				for (var i = 0; i < actual.length; i++) {
+					if (actual[i]) {
+						newArray.push(actual[i]);
+					}
+				}
+				return newArray;
+			}
+
+			function imgError(image) {
+				image.onerror = "";
+				image.src = "images/404.jpg";
+				return true;
+			}
+
+			jQuery(document).ready(function() {
+
+				$.ajaxSetup({'beforeSend' : function(xhr) {
+					if (xhr.overrideMimeType) {
+						// Para Google Chrome y Firefox
+						xhr.overrideMimeType('text/html; charset=iso-8859');  
+					} else {  
+						//Para IE8 
+						xhr.setRequestHeader('Content-type', 'text/html; charset=iso-8859-1');      
+					} 
+				}});
+
+				jQuery(window).resize(function() {
+					jQuery('.tarifas').parent( 'li').css('width','960px');
+				});
+		
+				
+				var datos = "DatosCinemark.txt";
+				var dir = "images/promos/";
+				var ruta_images = "tmp/";
+				var rutaPromos = "promos.txt";
+				
+		
+				/*var datos = "DatosCinemark.txt";
+				var dir = "images/promos/";
+				var ruta_images = "http://coimages.cinemark.com.co/newface/android/images/grande/";
+				var rutaPromos = "promos.txt";*/
+		
+				var active = 0;
+				var cardRules = new Array;
+
+				var cantidadHorarios = 1;
+
+				$.get(datos, function(data) {
+					var cardRules = data.split('\n');
+
+					var iteraciones = new Array;
+
+					for(var i = 0; i<cardRules.length; i++)
+					{
+						if(cardRules[i].length > 23)
+							iteraciones[i] = cardRules[i];
+					}
+				
+					codigo_prev = 0;
+					formato_prev = '';
+					var idioma_prev = '';
+				
+					$.each(iteraciones, function(key, value) {
+						var s = value;
+						array = s.split(/(?:;|   )+/);
+
+						// console.log("array: "+array);
+
+						codigo = array[0].substring(0, 10);
+						id = array[0].substring(4, 10);
+						hora = array[0].substring(10,15);
+
+						var horas = hora.split("H");
+						var tiempo;
+						var dt = new Date();
+						var time = dt.getHours() + ":" + dt.getMinutes() + ":" + dt.getSeconds();
+						var hora_real = horas[0];
+						var minutos_real = horas[1];
+
+						if(horas[0] > 12) {
+							tiempo = "<span> PM</span>";
+							horas[0] = horas[0] - 12;
+						}
+
+						else {
+							if(horas[0] == 12) {
+								tiempo = "<span> PM</span>";
+							}
+
+							else {
+								tiempo = "<span> AM</span>";
+							}
+						}
+
+						if(array[2].replace(/\s/g, '').length > 2) {
+
+							var precio1 = addCommas(array[5]);
+							var precio2 = addCommas(array[6]);
+							var precio3 = addCommas(array[9]);
+							var precio4 = addCommas(array[10]);
+						}
+
+						else {
+
+							var precio1 = addCommas(array[4]);
+							var precio2 = addCommas(array[5]);
+							var precio3 = addCommas(array[8]);
+							var precio4 = addCommas(array[9]);
+						}
+
+						var time_peli = (hora_real*60) + parseInt(minutos_real) + 30;
+						var time_actual = (dt.getHours()*60) + dt.getMinutes();
+
+						// console.log(time_actual);
+						// console.log('hora actual: '+time_actual);
+						// console.log('hora peli: '+time_peli);
+
+						/*sin tener en cuenta precios*/
+
+						if(time_actual >= time_peli) {
+							hora = '<div class="hora tachado cantidadHorarios">'+horas[0]+":"+ horas[1]+ tiempo + '</div>';
+						}
+
+						else {
+							hora = '<div class="hora sin_tachar cantidadHorarios">'+horas[0]+":"+ horas[1]+ tiempo + '</div>';
+						}
+
+						/*teniendo eu cuenta precios*/
+
+						/*if(time_actual >= time_peli) {
+							hora = '<div class="hora tachado">'+horas[0]+":"+ horas[1]+ tiempo + '<span class="precio1" style="display:none">'+ precio1 +'</span><span class="precio2" style="display:none">'+  precio2 +'</span><span class="precio3" style="display:none">'+ precio3 +'</span><span class="precio4" style="display:none">'+ precio4 +'</span></div>';
+						}
+
+						else {
+							hora = '<div class="hora sin_tachar">'+horas[0]+":"+ horas[1]+ tiempo + '<span class="precio1" style="display:none">'+ precio1 +'</span><span class="precio2" style="display:none">'+  precio2 +'</span><span class="precio3" style="display:none">'+ precio3 +'</span><span class="precio4" style="display:none">'+ precio4 +'</span></div>';
+						}*/
+
+						// console.log("hora: "+hora);
+
+						var clasificacion = array[1].split(" ");
+
+						clasificacion = cleanArray(clasificacion);
+
+
+						var cod_peli = clasificacion[4];
+						var cod_peli2 = clasificacion[2];
+						var idioma = cod_peli2.substring(0, 1);
+						var formato = cod_peli.substring(0, 2);
+
+						// console.log("clasificacion: "+clasificacion);
+						//console.log("formato: "+formato);
+
+						var formato_real = cod_peli.substring(3, 4);
+						var total_real = cod_peli.substring(0, 4);
+						var vip = cod_peli.substring(4, 5);
+
+						// console.log("array: "+array);
+
+						/*sin tener en cuenta precios*/
+
+						var acomodacion1 = array[3].replace(/\s/g, '');
+						var acomodacion2 = array[7];
+
+						/*teniendo en cuenta precios*/
+
+						/*if(array[2].replace(/\s/g, '').length  > 2) {
+							var acomodacion1 = array[3].replace(/\s/g, '');
+							var acomodacion2 = array[7];
+							// console.log("if acomodacion1: "+acomodacion1);
+							// console.log("if acomodacion2: "+acomodacion2);
+						}
+
+						else {
+							var acomodacion1 = array[2].replace(/\s/g, '');
+							var acomodacion2 = array[6];
+							// console.log("else acomodacion1: "+acomodacion1);
+							// console.log("else acomodacion2: "+acomodacion2);
+						}*/
+
+						var clase = 0;
+
+						//console.log(precio3);
+
+						if(acomodacion1 == "RE") {
+							acomodacion1 = 'RE';
+						}
+
+						if(acomodacion1 == "VP") {
+							acomodacion1 = 'premier';
+							clase = 'premier';
+						}
+
+						if(acomodacion1 == "DB") {
+							acomodacion1 = 'dbox';
+							clase = 'dbox';
+						}
+
+						if(acomodacion2 == "VP") {
+							acomodacion2 = 'premier';
+							clase = 'premier';
+						}
+
+						if(acomodacion2 == "DB") {
+							acomodacion2 = 'dbox';
+							clase = 'dbox';
+						}
+
+						if(acomodacion2 == "RE") {
+							acomodacion2 = 'nada';
+						}
+
+						if(acomodacion1 == "dbox") {
+							acomodacion2 = 'RE';
+						}
+
+						if(formato == "3D" ) {
+							formato = '3d';
+						}
+
+						if(formato == "NO" ) {
+							formato = '2d';
+						}
+
+						if(formato == "XD" ) {
+							formato = 'xd';
+						}
+
+						if(formato == "X3" ) {
+							formato = 'xd3d';
+						}
+
+						if(idioma == "L" ) {
+							idioma = 'Subtitulado';
+						}
+
+						if(idioma == "D" ) {
+							idioma = 'Doblado';
+						}
+
+						if(idioma == "V" ) {
+							idioma = 'Original';
+						}
+
+						if(clasificacion[0] == "0") {
+							clasificacion = 'Todos';
+						}
+
+						else {
+							clasificacion = clasificacion[0] +' años';
+						}
+
+						function addCommas(n) {
+							var rx = /(\d+)(\d{3})/;
+
+							return String(n).replace(/^\d+/, function(w) {
+								while(rx.test(w)) {
+									w = w.replace(rx, '<span class="big">$1</span>.$2');
+								}
+								return w;
+							});
+						}
+
+						// console.log('total_prev: '+ total_prev);
+						// console.log('total_real: '+ total_real);
+
+						/*codigo sin tener en cuanto precios*/
+
+						if((codigo == codigo_prev) && (idioma == idioma_prev)) {
+							jQuery('.peli_'+ codigo + total_real + acomodacion1 +' .horarios').append(hora);
+							cantidadHorarios++;
+						}
+
+						else {
+							var pelicula = '<li><div class="pelicula peli_'+ codigo + total_real + acomodacion1  +'"><h2>'+ array[0].substring(15) +'</h2><div class="peli_main"><img src="'+ ruta_images + id +'.jpg" onerror="imgError(this);"/></div><div class="contenedorInfo"><div class="info"><div class="info_left"><div class="clasificacion">Clasificación: <span>'+clasificacion+'</span></div><div class="genero">Idioma: <span>'+idioma+'</span></div></div></div><div class="formato"><div><span>Formato:</span><img src="images/'+ formato +'.png"></div><div class="sillas"><span>Sillas disponibles:</span><img class="ac1" src="images/'+ acomodacion1 +'.png "><img class="ac2" src="images/'+ acomodacion2 +'.png "></div></div><div class="horarios">'+ hora +'</div></div></div></li>';
+
+							jQuery('.pel').append(pelicula);
+							cantidadHorarios = 1;
+						}
+
+						codigo_prev = array[0].substring(0, 10);
+						formato_prev = cod_peli.substring(3, 4);
+						total_prev = cod_peli.substring(0, 4);
+						idioma_prev = cod_peli2.substring(0, 1);
+
+						if(idioma_prev == "L" ) {
+							idioma_prev = 'Subtitulado';
+						}
+
+						if(idioma_prev == "D" ) {
+							idioma_prev = 'Doblado';
+						}
+
+						if(idioma_prev == "V" ) {
+							idioma_prev = 'Original';
+						}
+
+
+						/*codigo teniendo en cuanto los precios*/
+
+						/*if(codigo == codigo_prev) {
+							if(total_prev == total_real) {
+								jQuery('.peli_'+ codigo + total_real + acomodacion1 +' .horarios').append(hora);
+								jQuery('.peli_'+ codigo + total_real + acomodacion2 +' .horarios').append(hora);
+							}
+
+							else {
+								var pelicula = '<li><div class="pelicula peli_'+ codigo + total_real + acomodacion1  +'"><h2>'+ array[0].substring(15) +'</h2><div class="peli_main"><img src="'+ ruta_images + id +'.jpg" onerror="imgError(this);"/></div><div class="formato"><img src="images/'+ formato +'.png"><img class='+clase +' src="images/'+acomodacion1+'.png"></div><div class="horarios">'+ hora+'</div><div class="info"><div class="info_left"><span class="genero">Idioma: '+idioma+'</span><span class="clasificacion">Clasificación: '+clasificacion+'</span></div><div class="info_right"><div class="elite"><div class="nombre">ELITE GOLD</div><div class="precio"><span>$</span><strong>'+ precio1 +'</strong></div><div class="clr"></div></div><div class="precio2"><span>$</span><strong> '+ precio2 +'</strong></div></div></div></div></li>';
+
+								jQuery('.pel').append(pelicula);
+
+								if(precio3 === "undefined") {}
+
+								else {
+									var pelicula2 = '<li><div class="pelicula s peli_'+ codigo + total_real + acomodacion2 + '"><h2>'+ array[0].substring(15) +'</h2><div class="peli_main">img src="'+ ruta_images + id +'.jpg" onerror="imgError(this);"/></div><div class="formato"><img src="images/'+ formato +'.png"><img class='+clase +' src="images/'+acomodacion2+'.png "></div><div class="horarios">'+ hora+'</div><div class="info"><div class="info_left"><span class="genero">Idioma: '+idioma+'</span><span class="clasificacion">Clasificación: '+clasificacion+'</span></div><div class="info_right"><div class="elite"><div class="nombre">ELITE GOLD</div><div class="precio3"><span>$</span><strong>'+ precio3 +'</strong></div><div class="clr"></div></div><div class="precio4"><span>$</span><strong> '+ precio4 +'</strong></div></div></div></div></li>';
+
+									jQuery('.pel').append(pelicula2);
+								}
+							}
+						}
+
+						else {
+							var pelicula = '<li><div class="pelicula peli_'+ codigo + total_real + acomodacion1  +'"><h2>'+ array[0].substring(15) +'</h2><div class="peli_main"><img src="'+ ruta_images + id +'.jpg" onerror="imgError(this);"/></div><div class="formato"><img src="images/'+ formato +'.png"><img class='+clase +' src="images/'+acomodacion1+'.png "></div><div class="horarios">'+ hora+'</div><div class="info"><div class="info_left"><span class="genero">Idioma: '+idioma+'</span><span class="clasificacion">Clasificación: '+clasificacion+'</span></div><div class="info_right"><div class="elite"><div class="nombre">ELITE GOLD</div><div class="precio"><span>$</span><strong>'+ precio1 +'</strong></div><div class="clr"></div></div><div class="precio2"><span>$</span><strong> '+ precio2 +'</strong></div></div></div></div></li>';
+
+							jQuery('.pel').append(pelicula);
+
+							if(precio3 === "undefined") {}
+
+							else{
+								var pelicula2 = '<li><div class="pelicula peli_'+ codigo + total_real + acomodacion2 +'"><h2>'+ array[0].substring(15) +'</h2><div class="peli_main"><img src="'+ ruta_images + id +'.jpg" onerror="imgError(this);"/></div><div class="formato"><img src="images/'+ formato +'.png"><img class='+clase +' src="images/'+acomodacion2+'.png "></div><div class="horarios">'+ hora+'</div><div class="info"><div class="info_left"><span class="genero">Idioma: '+idioma+'</span><span class="clasificacion">Clasificación: '+clasificacion+'</span></div><div class="info_right"><div class="elite"><div class="nombre">ELITE GOLD</div><div class="precio3"><span>$</span><strong>'+ precio3 +'</strong></div><div class="clr"></div></div><div class="precio4"><span>$</span><strong> '+ precio4 +'</strong></div></div></div></div></li>';
+
+								jQuery('.pel').append(pelicula2);
+							}
+						}*/
+
+						/*codigo_prev = array[0].substring(0, 10);
+						formato_prev = cod_peli.substring(3, 4);
+						total_prev = cod_peli.substring(0, 4);*/
+
+						//console.log(formato_prev);
+					});
+				});
+				
+				//var s = cardRules[0];
+				//array = s.split(/(?:;| )+/)
+
+				var imgPromo = 0;
+				setTimeout(function() {
+					var intervalo = setInterval(function() { cambiarPromo() }, 10000);
+				}, 10000);
+
+				function cambiarPromo() {
+					$.get(rutaPromos, function(data1) {
+						if(contador == data1)
+							contador = 0;
+					});
+
+					document.getElementById("promocionado1").src = "images/promos/ad"+imgPromo+".jpg";
+					document.getElementById("promocionado2").src = "images/promos/ad"+imgPromo+".jpg";
+					imgPromo = contador;
+				}
+
+				promo = '<li class="promocion"><img id="promocionado1" src="images/promos/ad0.jpg" /></li>';
+				jQuery(".pel").append(promo);
+
+				setTimeout(function() {
+					jQuery(".promocion.bx-clone").find("#promocionado1").attr('id', 'promocionado2');
+				}, 5000);
+
+				setTimeout(function() {
+					jQuery(".pel li").each(function( index ) {
+
+						// var precio1_final = jQuery(this).find('.horarios .sin_tachar .precio1').html();
+						// var precio2_final = jQuery(this).find('.horarios .sin_tachar .precio2').html();
+						// var precio3_final = jQuery(this).find('.horarios .sin_tachar .precio3').html();
+						// var precio4_final = jQuery(this).find('.horarios .sin_tachar .precio4').html();
+
+						// jQuery(this).find('.info_right .precio strong').html(precio1_final);
+						// jQuery(this).find('.info_right .precio2 strong').html(precio2_final);
+						// jQuery(this).find('.info_right .precio3 strong').html(precio3_final);
+						// jQuery(this).find('.info_right .precio4 strong').html(precio4_final);
+					});
+
+					$('.bxslider').bxSlider({
+						minSlides: 1,
+						maxSlides: 1,
+						slideWidth: 1080,
+						slideMargin: 0,
+						auto: true,
+						speed: 1000,
+						moveSlides: 1,
+						pause: 10000,
+					});
+				}, 3000);
+			});
+		</script>
+
+		<style>
+
+			@font-face {
+				font-family: "museo_sans700";
+				font-style: normal;
+				font-weight: normal;
+				src: url("fonts/museosans_700-webfont.eot?#iefix") format("embedded-opentype"), url("fonts/museosans_700-webfont.woff2") format("woff2"), url("fonts/museosans_700-webfont.woff") format("woff"), url("fonts/museosans_700-webfont.ttf") format("truetype"), url("fonts/museosans_700-webfont.svg#museo_sans700") format("svg");
+			}
+
+			.acomodacion{
+				position:absolute;
+				width:480px;
+				height:65px;
+				top:-1px;
+				right:0px;
+			}
+
+			.acomodacion.vp{
+				background:url(images/vp.png) no-repeat;
+			}
+
+			.acomodacion.dbox{
+				background:url(images/dbox.png) no-repeat;
+			}
+
+			.precio3 {
+				background: #000 none repeat scroll 0 0;
+				color: #f9c00a;
+				float: right;
+				font-family: "museo_sans700";
+				font-size: 31px;
+				line-height: 22px;
+				padding-left: 17px;
+				padding-right: 12px;
+				padding-top: 7px;
+			}
+
+			.precio3 span {
+				font-size: 20px;
+			}
+
+			.precio3 span.big, .precio4 span.big {
+				font-size: 38px;
+			}
+
+			.precio4 {
+				color: #fff;
+				font-family: "museo_sans700";
+				font-size: 31px;
+				padding-right: 15px;
+				padding-top: 0;
+				text-align: right;
+			}
+
+			.precio4 span {
+				font-size: 20px;
+			}
+
+			/*.formato img{
+				float:right;
+				margin-left:10px;
+				width:auto;
+			}*/
+
+			.formato img.foto_left{
+				left:0px;
+				position:absolute;
+				top:0px;
+			}
+
+			.formato img.foto_right{
+				margin-top:-20px;
+			}
+
+			body, .bx-wrapper .bx-viewport, .bx-wrapper .bx-loading{
+				background:#000;
+			}
+
+		</style>
+	</head>
+
+	<body>
+		<div class="peliculas">
+			<ul class="bxslider pel">
+			</ul>
+		</div>
+	</body>
+</html>
